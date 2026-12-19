@@ -1,0 +1,212 @@
+{
+  "name": "early-school-leavers",
+  "title": "Early School Leavers by European Country since 1992",
+  "description": "9.1% of 18 to 24 year olds in the EU had left school early in 2025, just over half the 16.9% of 2002 and just above the EU's target of under 9% by 2030; Portugal's rate fell from 38% in 2005 to 6%, while Romania (16%) and Germany (13%) now have the highest. Early leavers from education and training for everyone, young men and young women, in EU, EFTA and candidate countries since 1992, from Eurostat. Updated annually.",
+  "keywords": [
+    "early school leavers",
+    "education",
+    "young people",
+    "dropout",
+    "Europe",
+    "European Union",
+    "Eurostat"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "path": "https://creativecommons.org/licenses/by/4.0/",
+      "title": "Creative Commons Attribution 4.0. Source: Eurostat (edat_lfse_14)."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Eurostat, Early leavers from education and training by labour status (edat_lfse_14)",
+      "path": "https://ec.europa.eu/eurostat/databrowser/view/edat_lfse_14/default/table"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "annual",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 430,
+    "gate": {
+      "resources": {
+        "early-school-leavers": {
+          "key": [
+            "geo",
+            "year"
+          ],
+          "minRows": 900
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "early-school-leavers",
+      "path": "data/early-school-leavers.csv",
+      "title": "Early leavers from education and training, share of 18-24 year olds, by country and year",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "geo",
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "geo",
+            "type": "string",
+            "description": "Eurostat country code (EL is Greece); EU27_2020 for the EU and EA21 for the euro area."
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country or group name."
+          },
+          {
+            "name": "aggregate",
+            "type": "boolean",
+            "description": "true for the EU and euro-area totals."
+          },
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Year."
+          },
+          {
+            "name": "early_leavers",
+            "type": "number",
+            "description": "Share of 18 to 24 year olds who have completed at most lower secondary education and are not in further education or training. Per cent."
+          },
+          {
+            "name": "early_leavers_men",
+            "type": "number",
+            "description": "The same for young men. Per cent."
+          },
+          {
+            "name": "early_leavers_women",
+            "type": "number",
+            "description": "The same for young women. Per cent."
+          },
+          {
+            "name": "flags",
+            "type": "string",
+            "description": "Eurostat flags on any value in the row: b break in series, d definition differs, u low reliability; blank if none."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "eu-trend",
+      "title": "Early school leaving in the EU has almost halved since 2002, to just above the 9% target",
+      "description": "Share of 18 to 24 year olds in the EU-27 with at most lower secondary education and not in education or training, per cent, since 2002; dashed line: the EU target of under 9% by 2030 (Eurostat, edat_lfse_14).",
+      "resources": [
+        "early-school-leavers"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 320,
+        "transform": [
+          {
+            "filter": "datum.geo == 'EU27_2020'"
+          },
+          {
+            "calculate": "toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "toNumber(datum.early_leavers)",
+            "as": "share"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.5,
+              "color": "#111827",
+              "point": {
+                "size": 25,
+                "color": "#111827"
+              }
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "scale": {
+                  "domain": [
+                    2002,
+                    2025
+                  ]
+                },
+                "axis": {
+                  "title": null,
+                  "format": "d",
+                  "tickCount": 8
+                }
+              },
+              "y": {
+                "field": "share",
+                "type": "quantitative",
+                "scale": {
+                  "domain": [
+                    0,
+                    18
+                  ]
+                },
+                "axis": {
+                  "title": "18-24 year olds who left school early (%)"
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "yr",
+                  "type": "quantitative",
+                  "format": "d",
+                  "title": "Year"
+                },
+                {
+                  "field": "share",
+                  "type": "quantitative",
+                  "format": ".1f",
+                  "title": "Early leavers (%)"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "rule",
+              "color": "#9ca3af",
+              "strokeDash": [
+                4,
+                3
+              ]
+            },
+            "transform": [
+              {
+                "aggregate": [
+                  {
+                    "op": "count",
+                    "as": "n"
+                  }
+                ]
+              }
+            ],
+            "encoding": {
+              "y": {
+                "datum": 9
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
